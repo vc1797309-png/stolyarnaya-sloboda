@@ -10,6 +10,11 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 const HomePage = lazy(() => import('@/pages/home-page'));
 const PlaceholderPage = lazy(() => import('@/pages/placeholder-page'));
 const NotFoundPage = lazy(() => import('@/pages/not-found'));
+const CatalogPage = lazy(() => import('@/pages/catalog-page'));
+const ProductPage = lazy(() => import('@/pages/product-page'));
+const MastersPage = lazy(() => import('@/pages/masters-page'));
+const CustomOrderPage = lazy(() => import('@/pages/custom-order-page'));
+const FavoritesPage = lazy(() => import('@/pages/favorites-page'));
 const queryClient = new QueryClient();
 
 function LoadingPage() {
@@ -20,14 +25,14 @@ function Router() {
   return <SiteShell><Suspense fallback={<LoadingPage />}>
     <Routes>
       <Route path="/" element={<HomePage />} />
-      <Route path="/catalog" element={<PlaceholderPage />} />
-      <Route path="/category/:slug" element={<PlaceholderPage />} />
-      <Route path="/product/:slug" element={<PlaceholderPage />} />
-      <Route path="/masters" element={<PlaceholderPage />} />
-      <Route path="/masters/:slug" element={<PlaceholderPage />} />
-      <Route path="/custom-order" element={<PlaceholderPage />} />
+      <Route path="/catalog" element={<CatalogPage />} />
+      <Route path="/category/:slug" element={<CatalogPage />} />
+      <Route path="/product/:slug" element={<ProductPage />} />
+      <Route path="/masters" element={<MastersPage />} />
+      <Route path="/masters/:slug" element={<MastersPage />} />
+      <Route path="/custom-order" element={<CustomOrderPage />} />
+      <Route path="/favorites" element={<FavoritesPage />} />
       <Route path="/cart" element={<PlaceholderPage />} />
-      <Route path="/favorites" element={<PlaceholderPage />} />
       <Route path="/compare" element={<PlaceholderPage />} />
       <Route path="/blog" element={<PlaceholderPage />} />
       <Route path="/blog/:slug" element={<PlaceholderPage />} />
