@@ -1,11 +1,14 @@
 import { useState } from 'react';
+import type { ChangeEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { Form } from '@/components/ui/form';
 import { PageMeta } from '@/components/page-meta';
 import { categories } from '@/data/home-data';
 import { makers, money, woodChoices, type Product } from '@/data/market-data';
+import { createLocalBackup, restoreLocalBackup } from '@/data/local-backup';
 import { readLocal, saveProductEdit, writeLocal, STORAGE, type CustomRequest, type Order } from '@/data/local-store';
 import { toast } from '@/hooks/use-toast';
+import { prepareProductPhoto } from '@/lib/product-photo';
 import { buttonStyle, inputStyle, pageFrame, productsNow, useLocalRefresh } from './local-page-shared';
 
 type AdminLogin = { password: string };
@@ -37,6 +40,8 @@ export default function AdminPage() {
   const [logged, setLogged] = useState(() => readLocal(STORAGE.admin, false));
   const [selectedSlug, setSelectedSlug] = useState('');
   const [error, setError] = useState('');
+  const [productPhoto, setProductPhoto] = useState('');
+  const [photoError, setPhotoError] = useState('');
   const loginForm = useForm<AdminLogin>({ defaultValues: { password: '' } });
   const editForm = useForm<ProductEdit>({ defaultValues: { price: '', availability: 'В наличии' } });
   const addForm = useForm<NewProduct>({ defaultValues: { name: '', price: '', category: categories[0]?.slug || 'mebel', wood: 'дуб' } });
@@ -98,13 +103,67 @@ export default function AdminPage() {
       price, rating: 0, reviews: 0, availability: 'Под заказ', description: `${category?.title || 'Изделие'} ручной работы из ${values.wood}.`,
       fullDescription: 'Новое изделие омской мастерской. Подробности и размеры можно уточнить перед заказом.',
       specs: [['Порода', values.wood], ['Статус', 'Под заказ']], purposes: [], badges: ['Под заказ'],
-      images: exemplar ? [exemplar.images[0]] : [], woodGuide: '', createdAt: new Date().toISOString(), popularity: 0,
+      images: productPhoto ? [productPhoto] : exemplar ? [exemplar.images[0]] : [], woodGuide: '', createdAt: new Date().toISOString(), popularity: 0,
     };
     const existing = readLocal<Product[]>('sloboda-added-products', []);
     if (writeLocal('sloboda-added-products', [...existing, product])) {
       addForm.reset({ name: '', price: '', category: values.category, wood: values.wood });
+      setProductPhoto('');
+      setPhotoError('');
       toast({ title: 'Изделие добавлено', description: 'Оно появилось в каталоге и доступно на своей странице.' });
     } else toast({ title: 'Не удалось сохранить изделие', variant: 'destructive' });
+  }
+
+  async function selectProductPhoto(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    setPhotoError('');
+    try {
+      setProductPhoto(await prepareProductPhoto(file));
+      toast({ title: 'Фото подготовлено', description: 'Сжатое изображение будет сохранено вместе с изделием.' });
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : 'Не удалось обработать фотографию.';
+      setPhotoError(message);
+      toast({ title: 'Не удалось добавить фото', description: message, variant: 'destructive' });
+    }
+  }
+
+  function exportBackup() {
+    try {
+      const file = new Blob([JSON.stringify(createLocalBackup(), null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(file);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `stolyarnaya-sloboda-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast({ title: 'Резервная копия скачана' });
+    } catch {
+      toast({ title: 'Не удалось создать резервную копию', variant: 'destructive' });
+    }
+  }
+
+  async function importBackup(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    if (file.size > 4 * 1024 * 1024) {
+      toast({ title: 'Файл больше 4 МБ', description: 'Выберите резервную копию меньшего размера.', variant: 'destructive' });
+      return;
+    }
+    try {
+      const result = restoreLocalBackup(JSON.parse(await file.text()) as unknown);
+      toast({
+        title: 'Резервная копия восстановлена',
+        description: `Добавлено заказов: ${result.addedOrders}, заявок: ${result.addedRequests}. Совпадающие записи не заменялись.`,
+      });
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : 'Не удалось прочитать резервную копию.';
+      toast({ title: 'Импорт не выполнен', description: message, variant: 'destructive' });
+    }
   }
 
   function changeStatus(ref: string, status: CustomRequest['status']) {
@@ -150,6 +209,17 @@ export default function AdminPage() {
           ['Заказов всего', String(allOrders.length)],
         ].map(([label, value]) => <div key={label} className="bg-secondary/60 p-5"><p className="text-xs text-muted-foreground">{label}</p><p className="serif text-2xl mt-2" data-testid={`metric-${label}`}>{value}</p></div>)}
       </div>
+      <section className="mt-8 border border-border bg-secondary/30 p-5 sm:p-6">
+        <h2 className="serif text-3xl">Резервная копия</h2>
+        <p className="text-sm text-muted-foreground mt-2 max-w-3xl">Экспортируйте локальные заказы и заявки в JSON-файл или объедините их с копией. Импорт проверяет структуру; существующие номера заказов и заявок не перезаписываются. Файл может содержать телефоны и адреса — храните его безопасно.</p>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 mt-4">
+          <button type="button" className={buttonStyle} onClick={exportBackup} data-testid="button-backup-export">Скачать резервную копию</button>
+          <label className={`${buttonStyle} cursor-pointer`}>
+            Восстановить из JSON
+            <input type="file" accept="application/json,.json" onChange={importBackup} className="sr-only" data-testid="input-backup-import" />
+          </label>
+        </div>
+      </section>
       <div className="grid lg:grid-cols-2 gap-10 mt-10">
         <section>
           <h2 className="serif text-3xl">Все локальные заказы</h2>
@@ -187,6 +257,13 @@ export default function AdminPage() {
               <input type="number" min="1" step="1" required {...addForm.register('price', { required: true, min: 1 })} className={inputStyle} placeholder="Цена, ₽" aria-label="Цена нового изделия" data-testid="input-new-product-price" />
               <select {...addForm.register('category')} className={inputStyle} data-testid="select-new-product-category">{categories.map(category => <option value={category.slug} key={category.slug}>{category.title}</option>)}</select>
               <select {...addForm.register('wood')} className={inputStyle} data-testid="select-new-product-wood">{woodChoices.map(wood => <option value={wood.value} key={wood.value}>{wood.name}</option>)}</select>
+            </div>
+            <div className="mt-4 max-w-xl">
+              <label className="text-sm font-medium" htmlFor="new-product-photo">Фото изделия (необязательно)</label>
+              <input id="new-product-photo" type="file" accept="image/*" onChange={selectProductPhoto} className={`${inputStyle} mt-2`} data-testid="input-new-product-photo" />
+              <p className="text-xs text-muted-foreground mt-2">Можно выбрать изображение до 8 МБ. Браузер уменьшит его до 1400 px и сожмёт для хранения на этом устройстве.</p>
+              {photoError && <p className="text-sm text-destructive mt-2" role="alert" data-testid="text-new-product-photo-error">{photoError}</p>}
+              {productPhoto && <img src={productPhoto} alt="Предпросмотр фото нового изделия" className="mt-3 h-40 w-40 rounded object-cover" data-testid="img-new-product-photo-preview" />}
             </div>
             <button className={`${buttonStyle} mt-4`} data-testid="button-add-product">Добавить изделие</button>
           </form>
