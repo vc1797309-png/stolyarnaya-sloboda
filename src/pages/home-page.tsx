@@ -1,0 +1,143 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowDown, ArrowRight, ArrowUpRight, MapPin, MoveRight, Star } from 'lucide-react';
+import { articles, categories, heroImage, makers, products, reviews } from '@/data/home-data';
+import { ProductCard } from '@/components/product-card';
+import { SectionHeading } from '@/components/section-heading';
+
+export default function HomePage() {
+  const [reviewIndex, setReviewIndex] = useState(0);
+  const review = reviews[reviewIndex];
+  return <main>
+    <section className="relative overflow-hidden bg-[#30241e] text-[#f6ecdc] min-h-[610px] lg:min-h-[690px]">
+      <img src={heroImage} alt="Солнечная мастерская с верстаками и инструментами" className="absolute inset-0 w-full h-full object-cover opacity-[.56]" fetchPriority="high" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#231a15]/95 via-[#2a1f18]/75 to-[#2a1f18]/20" />
+      <div className="paper-grain absolute inset-0 opacity-20 pointer-events-none" />
+      <div className="relative max-w-[1400px] mx-auto px-5 lg:px-10 min-h-[610px] lg:min-h-[690px] flex items-center">
+        <div className="max-w-[760px] py-20 sm:py-28 reveal">
+          <p className="flex items-center gap-3 text-[10px] uppercase tracking-[.26em] text-[#e1b978] font-medium mb-7"><span className="w-8 border-t border-[#e1b978]/70" /> Омск и Омская область</p>
+          <h1 className="serif text-[clamp(3.4rem,8vw,7.3rem)] leading-[.98] tracking-[-.055em] font-medium">Дерево.<br /><em className="font-medium">Руки.</em><br />Тёплый дом.</h1>
+          <p className="mt-7 max-w-md text-sm sm:text-base leading-7 text-[#f4e7d3]/80">Вещи, сделанные мастерами рядом. С вниманием к материалу, к делу и к тому, как они будут жить у вас.</p>
+          <div className="mt-9 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <Link to="/catalog" className="inline-flex items-center gap-3 bg-[#d4a35f] text-[#33231a] rounded-full px-7 py-4 text-sm font-semibold hover:bg-[#e2b875] transition-colors" data-testid="link-hero-catalog">Найти свою вещь <ArrowUpRight size={16} /></Link>
+            <Link to="/masters" className="text-sm text-[#f3e6d2]/85 border-b border-[#f3e6d2]/40 pb-1.5 hover:text-white hover:border-white transition-colors" data-testid="link-hero-makers">Познакомиться с мастерами</Link>
+          </div>
+          <div className="mt-14 flex items-center gap-4 text-xs text-[#f3e6d2]/60"><div className="flex -space-x-2">{makers.slice(0,3).map((maker) => <img key={maker.slug} src={maker.image} alt="" className="w-8 h-8 rounded-full object-cover border-2 border-[#30241e]" />)}</div><span>Мастера Омска и области</span></div>
+        </div>
+        <div className="hidden lg:block absolute right-10 bottom-12 text-[#f3e6d2]/60"><span className="text-[9px] tracking-[.2em] uppercase inline-flex items-center gap-3">Листайте к историям <ArrowDown size={15} /></span></div>
+      </div>
+      <div className="absolute right-[7%] top-[16%] hidden xl:flex flex-col items-center gap-2 text-[#efd9b8]/70"><span className="h-12 w-px bg-[#efd9b8]/40" /><span className="text-[9px] tracking-[.24em] uppercase [writing-mode:vertical-rl]">работа с душой</span></div>
+    </section>
+
+    <section className="relative px-5 lg:px-10 py-20 lg:py-28 overflow-hidden">
+      <div className="max-w-[1400px] mx-auto">
+        <SectionHeading eyebrow="Найти своё" title="У каждого дерева — своя история" description="Восемь направлений, сотни оттенков и ни одной вещи, сделанной бездумно." href="/catalog" linkLabel="Весь каталог" />
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-8 lg:gap-x-6 lg:gap-y-10">
+          {categories.map((category, i) => <Link key={category.slug} to={`/category/${category.slug}`} className={`group ${i === 0 ? 'md:col-span-2' : ''}`} data-testid={`link-category-${category.slug}`}>
+            <div className={`relative overflow-hidden bg-secondary/60 ${i === 0 ? 'aspect-[1.6] md:aspect-[1.8]' : 'aspect-[.94]'}`}>
+              <img src={category.image} alt={category.title} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.045]" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#2b211b]/75 via-transparent to-transparent" />
+              <span className="absolute left-4 bottom-4 sm:left-5 sm:bottom-5 text-white"><span className="block serif text-xl sm:text-2xl tracking-[-.02em]">{category.title}</span><span className="block text-[10px] mt-1 text-white/70">{category.count}</span></span>
+              <span className="absolute right-4 bottom-5 rounded-full w-8 h-8 border border-white/45 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 group-hover:translate-x-0 -translate-x-2 transition-all"><ArrowUpRight size={16} /></span>
+              <span className="absolute right-4 top-4 text-white/80"><category.icon size={18} strokeWidth={1.5} /></span>
+            </div>
+          </Link>)}
+        </div>
+      </div>
+    </section>
+
+    <section className="bg-[#e9dfce] dark:bg-[#342a22] py-20 lg:py-28 px-5 lg:px-10 transition-colors">
+      <div className="max-w-[1400px] mx-auto">
+        <SectionHeading eyebrow="Только что из мастерских" title="Новое в слободе" description="Демонстрационные примеры витрины; заменим их на реальные изделия и цены мастерской." href="/catalog" linkLabel="Смотреть все вещи" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-9 lg:gap-x-6">{products.map((product, i) => <ProductCard key={product.slug} product={product} index={i} />)}</div>
+      </div>
+    </section>
+
+    <section className="py-20 lg:py-28 px-5 lg:px-10">
+      <div className="max-w-[1400px] mx-auto">
+        <SectionHeading eyebrow="Знакомьтесь" title="Люди и их мастерские" description="Примеры оформления профилей. Реальные истории и портреты добавим после получения материалов мастерской." href="/masters" linkLabel="Все мастера" />
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 lg:gap-6">
+          {makers.map((maker) => <Link key={maker.slug} to={`/masters/${maker.slug}`} className="group" data-testid={`link-maker-${maker.slug}`}>
+            <div className="overflow-hidden bg-secondary aspect-[.78] relative"><img src={maker.image} alt={maker.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" /><div className="absolute inset-0 bg-gradient-to-t from-[#1e1712]/65 to-transparent opacity-70" /><span className="absolute bottom-4 left-4 text-[9px] text-white/75 uppercase tracking-wider">{maker.years}</span></div>
+            <h3 className="serif text-lg mt-3 group-hover:text-primary transition-colors">{maker.name}</h3><p className="text-xs text-muted-foreground mt-1">{maker.role}</p>
+          </Link>)}
+        </div>
+      </div>
+    </section>
+
+    <section className="grid lg:grid-cols-[1.05fr_.95fr] min-h-[510px] bg-[#50382a] text-[#f5ead5] overflow-hidden">
+      <div className="relative min-h-[340px] lg:min-h-full">
+        <img src={heroImage} alt="Рабочий стол в мастерской, солнечный свет и инструменты" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-75" />
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#50382a]/50 hidden lg:block" />
+        <div className="absolute left-6 bottom-6 lg:left-10 lg:bottom-10 border border-white/30 px-4 py-3 backdrop-blur-sm text-[10px] tracking-[.18em] uppercase">Мастерские Омска и области</div>
+      </div>
+      <div className="relative px-6 sm:px-12 lg:px-16 py-16 lg:py-20 flex flex-col justify-center">
+        <p className="text-[10px] uppercase tracking-[.22em] text-[#e3b775] mb-5">Почему мы здесь</p>
+        <h2 className="serif text-4xl sm:text-5xl lg:text-[58px] leading-[1.04] tracking-[-.04em] max-w-xl">Не просто дерево.<br /><em>Чья-то жизнь.</em></h2>
+        <p className="mt-6 text-sm leading-7 text-[#f5ead5]/75 max-w-lg">Слобода — это место встречи людей, которые умеют слушать материал. Здесь не торопятся. Сначала выбирают доску, чувствуют её вес, ищут рисунок. Потом появляются вещи, которым хочется найти место в доме — и оставить там надолго.</p>
+        <p className="mt-4 text-sm leading-7 text-[#f5ead5]/75 max-w-lg">Мы собрали рядом мастеров Омска и области, чтобы у настоящей ручной работы был свой адрес. И чтобы вы знали, чьи руки создали вашу вещь.</p>
+        <Link to="/blog" className="mt-8 inline-flex items-center gap-3 text-sm border-b border-[#d8ad72]/60 pb-2 self-start hover:text-[#e3b775]" data-testid="link-story">Узнать нашу историю <ArrowRight size={16} /></Link>
+        <div className="absolute right-7 top-8 hidden sm:block text-[9px] uppercase tracking-[.24em] text-[#f5ead5]/30 [writing-mode:vertical-rl]">место для своих вещей</div>
+      </div>
+    </section>
+
+    <section className="py-20 lg:py-28 px-5 lg:px-10">
+      <div className="max-w-[1400px] mx-auto grid lg:grid-cols-[.85fr_1.15fr] gap-10 lg:gap-20 items-center">
+        <div className="relative">
+          <p className="text-[10px] uppercase tracking-[.22em] text-primary font-semibold mb-4">Есть идея?</p>
+          <h2 className="serif text-4xl sm:text-5xl lg:text-[60px] leading-[1.03] tracking-[-.045em]">Давайте<br />придумаем<br /><em>вместе.</em></h2>
+          <p className="max-w-sm mt-6 text-sm leading-7 text-muted-foreground">Мебель под ваш угол, подарок с особенным смыслом или вещь, которую давно не найти в магазине. Найдём мастера — и начнём с разговора.</p>
+          <Link to="/custom-order" className="inline-flex items-center gap-3 mt-8 bg-primary text-primary-foreground rounded-full px-7 py-4 text-sm hover:opacity-90 transition-opacity" data-testid="link-custom-main">Рассказать о задумке <ArrowUpRight size={16} /></Link>
+        </div>
+        <div className="relative aspect-[1.3] sm:aspect-[1.55] bg-secondary overflow-hidden">
+          <img src={products[0].image} alt="Деревянный предмет в интерьере" loading="lazy" className="h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#1d1612]/60 via-transparent to-transparent" />
+          <div className="absolute bottom-5 left-5 sm:bottom-8 sm:left-8 text-white"><p className="serif text-2xl sm:text-3xl">Не по шаблону.</p><p className="text-xs mt-1.5 text-white/75">По вашим меркам и вашему ритму.</p></div>
+          <span className="absolute top-5 right-5 text-white/75 border border-white/35 rounded-full w-10 h-10 flex items-center justify-center"><MoveRight size={17} /></span>
+        </div>
+      </div>
+    </section>
+
+    <section className="bg-[#ded1bd] dark:bg-[#2d251f] py-20 lg:py-24 px-5 lg:px-10">
+      <div className="max-w-[1400px] mx-auto grid lg:grid-cols-[.7fr_1.3fr] gap-10 items-center">
+        <div><p className="text-[10px] uppercase tracking-[.22em] text-primary font-semibold mb-4">Слова, которые греют</p><h2 className="serif text-4xl sm:text-5xl tracking-[-.04em]">Уже дома</h2><p className="text-sm text-muted-foreground leading-6 mt-4 max-w-sm">Демонстрационные примеры; реальные отзывы добавим позже.</p>
+          <div className="flex gap-2 mt-8"><button onClick={() => setReviewIndex((reviewIndex + reviews.length - 1) % reviews.length)} className="w-10 h-10 rounded-full border border-foreground/20 flex items-center justify-center hover:bg-background/50" aria-label="Предыдущий отзыв" data-testid="button-review-prev"><ArrowRight size={16} className="rotate-180" /></button><button onClick={() => setReviewIndex((reviewIndex + 1) % reviews.length)} className="w-10 h-10 rounded-full border border-foreground/20 flex items-center justify-center hover:bg-background/50" aria-label="Следующий отзыв" data-testid="button-review-next"><ArrowRight size={16} /></button><span className="text-xs text-muted-foreground self-center ml-2">{String(reviewIndex + 1).padStart(2, '0')} / {String(reviews.length).padStart(2, '0')}</span></div>
+        </div>
+        <div className="relative border-l border-primary/40 pl-7 sm:pl-12 py-3">
+          <div className="flex gap-1 text-primary mb-5">{Array.from({ length: 5 }).map((_, i) => <Star key={i} size={13} fill="currentColor" strokeWidth={0} />)}</div>
+          <blockquote className="serif text-2xl sm:text-3xl lg:text-[38px] leading-[1.3] tracking-[-.025em] max-w-3xl min-h-[150px]">«{review.quote}»</blockquote>
+          <div className="mt-7"><p className="text-sm font-semibold">{review.name}</p><p className="text-xs text-muted-foreground mt-1">{review.detail}</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section className="py-20 lg:py-28 px-5 lg:px-10">
+      <div className="max-w-[1400px] mx-auto">
+        <SectionHeading eyebrow="Записки из мастерской" title="Чуть больше о дереве" description="Демонстрационные темы статей; реальные тексты и даты добавим позже." href="/blog" linkLabel="Все истории" />
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+          {articles.map((article) => <Link key={article.slug} to={`/blog/${article.slug}`} className="group" data-testid={`link-article-${article.slug}`}>
+            <div className="aspect-[1.22] overflow-hidden bg-secondary"><img src={article.image} alt={article.title} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" /></div>
+            <p className="mt-4 text-[10px] uppercase tracking-[.16em] text-muted-foreground">{article.date}</p><h3 className="serif text-xl leading-snug mt-2 group-hover:text-primary transition-colors">{article.title}</h3><span className="text-xs inline-flex items-center gap-2 mt-3 text-primary">Читать <ArrowUpRight size={13} /></span>
+          </Link>)}
+        </div>
+      </div>
+    </section>
+
+    <section className="bg-[#c88e4f] text-[#34251b] px-5 lg:px-10 py-11">
+      <div className="max-w-[1400px] mx-auto flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div><p className="text-[9px] uppercase tracking-[.22em] opacity-70 mb-2">Из Омска — с теплом</p><p className="serif text-2xl sm:text-3xl">Вещи, которые хочется передавать дальше.</p></div>
+        <Link to="/catalog" className="inline-flex items-center gap-3 border border-[#34251b]/40 rounded-full px-6 py-3 text-sm self-start md:self-auto hover:bg-[#34251b] hover:text-[#f6ecdc] transition-colors" data-testid="link-bottom-catalog">Смотреть мастерские <ArrowRight size={15} /></Link>
+      </div>
+    </section>
+
+    <section className="bg-background px-5 lg:px-10 py-14">
+      <div className="max-w-[1400px] mx-auto flex flex-col md:flex-row gap-8 md:items-center justify-between">
+        <div><p className="text-[10px] uppercase tracking-[.2em] text-primary mb-2">Живём и работаем здесь</p><h2 className="serif text-3xl">Омск — наша мастерская</h2></div>
+        <div className="flex flex-col sm:flex-row gap-5 sm:gap-9 text-sm">
+          <span className="flex items-start gap-2"><MapPin size={17} className="text-primary mt-0.5" /><span>Омск, Россия<br /><small className="text-muted-foreground">Точный адрес мастерской добавим позже</small></span></span>
+          <span className="text-muted-foreground">Телефон и почта появятся после согласования контактов.</span>
+        </div>
+      </div>
+    </section>
+  </main>;
+}

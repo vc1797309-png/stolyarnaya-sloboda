@@ -1,0 +1,56 @@
+import { lazy, Suspense, type ReactNode } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ErrorBoundary } from '@/components/error-boundary';
+import { Toaster } from '@/components/ui/toaster';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { SiteShell } from '@/components/site-shell';
+import { ThemeProvider } from '@/context/theme-context';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+
+const HomePage = lazy(() => import('@/pages/home-page'));
+const PlaceholderPage = lazy(() => import('@/pages/placeholder-page'));
+const NotFoundPage = lazy(() => import('@/pages/not-found'));
+const queryClient = new QueryClient();
+
+function LoadingPage() {
+  return <main className="mx-auto max-w-7xl px-5 py-16"><div className="skeleton h-10 w-1/3 rounded mb-5" /><div className="skeleton h-5 w-2/3 rounded mb-3" /><div className="skeleton h-72 rounded-2xl mt-10" /></main>;
+}
+
+function Router() {
+  return <SiteShell><Suspense fallback={<LoadingPage />}>
+    <Routes>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/catalog" element={<PlaceholderPage />} />
+      <Route path="/category/:slug" element={<PlaceholderPage />} />
+      <Route path="/product/:slug" element={<PlaceholderPage />} />
+      <Route path="/masters" element={<PlaceholderPage />} />
+      <Route path="/masters/:slug" element={<PlaceholderPage />} />
+      <Route path="/custom-order" element={<PlaceholderPage />} />
+      <Route path="/cart" element={<PlaceholderPage />} />
+      <Route path="/favorites" element={<PlaceholderPage />} />
+      <Route path="/compare" element={<PlaceholderPage />} />
+      <Route path="/blog" element={<PlaceholderPage />} />
+      <Route path="/blog/:slug" element={<PlaceholderPage />} />
+      <Route path="/contacts" element={<PlaceholderPage />} />
+      <Route path="/account" element={<PlaceholderPage />} />
+      <Route path="/admin" element={<PlaceholderPage />} />
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
+  </Suspense></SiteShell>;
+}
+
+function RoutedErrorBoundary({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  return <ErrorBoundary resetKey={pathname}>{children}</ErrorBoundary>;
+}
+
+function App() {
+  return <QueryClientProvider client={queryClient}><TooltipProvider><ThemeProvider>
+    <BrowserRouter basename={import.meta.env.BASE_URL === '/' ? '/' : import.meta.env.BASE_URL.replace(/\/$/, '')}>
+      <RoutedErrorBoundary><Router /></RoutedErrorBoundary>
+    </BrowserRouter>
+    <Toaster />
+  </ThemeProvider></TooltipProvider></QueryClientProvider>;
+}
+
+export default App;
