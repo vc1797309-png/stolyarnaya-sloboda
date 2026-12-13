@@ -1,23 +1,21 @@
-import { useState } from 'react';
-
-const STORAGE_KEY = 'sloboda-favorites';
-
-function readFavorites(): string[] {
-  try {
-    const value = localStorage.getItem(STORAGE_KEY);
-    return value ? JSON.parse(value) as string[] : [];
-  } catch {
-    return [];
-  }
-}
+import { useEffect, useState } from 'react';
+import { readLocal, STORAGE, writeLocal } from '@/data/local-store';
+import { toast } from '@/hooks/use-toast';
 
 export function useFavorite(productSlug: string) {
-  const [favorite, setFavorite] = useState(() => readFavorites().includes(productSlug));
+  const [slugs, setSlugs] = useState<string[]>(() => readLocal(STORAGE.favorites, []));
+  useEffect(() => {
+    const refresh = () => setSlugs(readLocal(STORAGE.favorites, []));
+    window.addEventListener('storage', refresh); window.addEventListener('sloboda-storage', refresh);
+    return () => { window.removeEventListener('storage', refresh); window.removeEventListener('sloboda-storage', refresh); };
+  }, []);
+  const favorite = slugs.includes(productSlug);
   const toggleFavorite = () => {
-    const current = readFavorites();
-    const next = favorite ? current.filter((slug) => slug !== productSlug) : [...new Set([...current, productSlug])];
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch {}
-    setFavorite(!favorite);
+    const next = favorite ? slugs.filter((slug) => slug !== productSlug) : [...new Set([...slugs, productSlug])];
+    if (writeLocal(STORAGE.favorites, next)) {
+      setSlugs(next);
+      toast({ title: favorite ? 'Убрано из избранного' : 'Добавлено в избранное' });
+    } else toast({ title: 'Не удалось сохранить избранное', variant: 'destructive' });
   };
   return { favorite, toggleFavorite };
 }

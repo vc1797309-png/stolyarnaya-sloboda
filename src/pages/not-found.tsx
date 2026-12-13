@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
+import { PageMeta } from '@/components/page-meta';
 export default function NotFoundPage() {
-  return <main className="min-h-[70vh] flex items-center justify-center px-5 paper-grain"><div className="text-center max-w-lg">
+  return <main className="min-h-[70vh] flex items-center justify-center px-5 paper-grain"><PageMeta title="Страница не найдена — Столярная слобода" description="Такой страницы нет. Вернитесь в каталог изделий или на главную страницу мастерских."/><div className="text-center max-w-lg">
     <p className="serif text-[120px] leading-none text-primary/25">404</p>
     <p className="text-[10px] uppercase tracking-[.23em] text-primary font-semibold mt-3">Здесь пока пусто</p>
     <h1 className="serif text-4xl mt-3">Кажется, мы свернули не туда</h1>

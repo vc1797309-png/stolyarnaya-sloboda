@@ -5,7 +5,9 @@ import { useForm } from 'react-hook-form';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { woodChoices, woodTextures } from '@/data/market-data';
-type Request = {ref:string; createdAt:string; form:Record<string,string>; estimate:number};
+import { toast } from '@/hooks/use-toast';
+import { PageMeta } from '@/components/page-meta';
+type Request = {ref:string; createdAt:string; form:Record<string,string>; estimate:number; status?:'new'|'in progress'|'ready'};
 const steps=['Что создаём','Выбираем дерево','Размер и отделка','Детали','Оценка','Контакты'];
 const types=['стол','полка','доска','ваза','панно','своё описание'];
 const money=(n:number)=>`${new Intl.NumberFormat('ru-RU').format(n)} ₽`;
@@ -19,8 +21,8 @@ export default function CustomOrderPage() {
     try {
       const all=JSON.parse(localStorage.getItem('sloboda-custom-requests')||'[]') as Request[];
       let ref=''; do { ref=`SLB-${Math.random().toString(36).slice(2,6).toUpperCase().padEnd(4,'0')}`; } while(all.some(item=>item.ref===ref));
-      const record:Request={ref,createdAt:new Date().toISOString(),form:savedForm,estimate:estimate.total};
-      localStorage.setItem('sloboda-custom-requests',JSON.stringify([...all,record]));setSent(record);
+      const record:Request={ref,createdAt:new Date().toISOString(),form:savedForm,estimate:estimate.total,status:'new'};
+      localStorage.setItem('sloboda-custom-requests',JSON.stringify([...all,record]));setSent(record);toast({title:'Заявка сохранена',description:'Она осталась только в этом браузере.'});
     } catch {setError('Не удалось сохранить заявку в браузере. Проверьте настройки хранилища и попробуйте снова.');}
   };
   const update=(key:string,value:string)=>setForm(f=>({...f,[key]:value}));
@@ -41,8 +43,8 @@ export default function CustomOrderPage() {
     setStep(s=>Math.min(5,s+1));
   };
   const continueStep=()=>step===5?contactForm.handleSubmit(saveContact)():next();
-  if(sent) return <main className="mx-auto max-w-3xl px-5 py-16 sm:py-24 text-center"><div className="mx-auto w-16 h-16 rounded-full bg-primary text-primary-foreground flex items-center justify-center"><Check size={28}/></div><p className="text-[10px] uppercase tracking-[.2em] text-primary mt-7">Черновик остался в этом браузере</p><h1 className="serif text-4xl sm:text-6xl mt-3">Заявка сохранена</h1><p className="text-sm text-muted-foreground leading-7 mt-5">Запрос <strong className="text-foreground">{sent.ref}</strong> записан только в localStorage этого устройства. Он не отправлен мастеру или в мастерскую.</p><p className="serif text-3xl mt-7">Оценка: {money(sent.estimate)}</p><Link to="/catalog" className="inline-block mt-8 border border-primary text-primary rounded-full px-6 py-3 text-sm">Вернуться к изделиям</Link></main>;
-  return <Form {...contactForm}><main className="mx-auto max-w-6xl px-5 lg:px-10 py-10 sm:py-16">
+  if(sent) return <main className="mx-auto max-w-3xl px-5 py-16 sm:py-24 text-center"><PageMeta title="Заявка сохранена — Столярная слобода" description="Номер и оценка локально сохранённой заявки на индивидуальное изделие."/><div className="mx-auto w-16 h-16 rounded-full bg-primary text-primary-foreground flex items-center justify-center"><Check size={28}/></div><p className="text-[10px] uppercase tracking-[.2em] text-primary mt-7">Черновик остался в этом браузере</p><h1 className="serif text-4xl sm:text-6xl mt-3">Заявка сохранена</h1><p className="text-sm text-muted-foreground leading-7 mt-5">Запрос <strong className="text-foreground">{sent.ref}</strong> записан только в localStorage этого устройства. Он не отправлен мастеру или в мастерскую.</p><p className="serif text-3xl mt-7">Оценка: {money(sent.estimate)}</p><Link to="/catalog" className="inline-block mt-8 border border-primary text-primary rounded-full px-6 py-3 text-sm">Вернуться к изделиям</Link></main>;
+  return <Form {...contactForm}><main className="mx-auto max-w-6xl px-5 lg:px-10 py-10 sm:py-16"><PageMeta title="Изделие на заказ — Столярная слобода" description="Соберите идею индивидуального деревянного изделия и получите предварительную оценку мастеров Омска."/>
     <div className="max-w-3xl"><p className="text-[10px] uppercase tracking-[.22em] text-primary">Ваша идея · шаг {step+1} из 6</p><h1 className="serif text-4xl sm:text-6xl mt-3">Вещь, которой ещё нет</h1><p className="mt-4 text-sm text-muted-foreground leading-6">Соберём пожелания и покажем ориентир по стоимости. Это демонстрационная заявка: она сохранится только в вашем браузере и не будет отправлена в мастерскую.</p></div>
     <div className="grid lg:grid-cols-[1fr_320px] gap-8 lg:gap-16 mt-10"><section className="min-w-0">
       <div className="flex gap-1 mb-8" aria-label="Шаги заявки">{steps.map((s,i)=><div key={s} className={`h-1 flex-1 ${i<=step?'bg-primary':'bg-border'}`} title={s}/>)}</div>

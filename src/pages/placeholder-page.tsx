@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowLeft, Hammer } from 'lucide-react';
+import { PageMeta } from '@/components/page-meta';
 
 const labels: Record<string, { title: string; intro: string }> = {
   '/cart': { title: 'Корзина не входит в эту версию', intro: 'Оформление покупок сейчас недоступно. Каталог и избранное работают как демонстрационные витрины.' },
@@ -15,6 +16,7 @@ export default function PlaceholderPage() {
   const content = labels[base] || (path.startsWith('/blog/') ? { title: 'Из журнала мастерских', intro: 'Эта история уже готовится к публикации.' } : { title: 'Раздел не найден', intro: 'Проверьте адрес страницы или вернитесь к каталогу.' });
   return <main className="min-h-[64vh] flex items-center justify-center px-5 py-20 paper-grain">
     <section className="max-w-2xl text-center">
+      <PageMeta title={`${content.title} — Столярная слобода`} description={content.intro}/>
       <div className="mx-auto mb-7 w-14 h-14 rounded-full bg-primary/10 text-primary flex items-center justify-center"><Hammer size={24} strokeWidth={1.5} /></div>
       <p className="text-[10px] uppercase tracking-[.22em] text-primary font-semibold mb-4">Демонстрационный раздел</p>
       <h1 className="serif text-4xl sm:text-6xl tracking-[-.035em]">{content.title}</h1>

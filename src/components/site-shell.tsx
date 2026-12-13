@@ -8,6 +8,7 @@ const navItems = [
   { href: '/masters', label: 'Мастера' },
   { href: '/custom-order', label: 'На заказ' },
   { href: '/blog', label: 'Журнал' },
+  { href: '/reviews', label: 'Отзывы' },
   { href: '/contacts', label: 'Контакты' },
 ];
 
@@ -38,6 +39,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <div className="flex items-center gap-1 sm:gap-2">
           <Link to="/favorites" className="relative p-2 hover:text-primary transition-colors" aria-label="Избранное" data-testid="link-favorites"><Heart size={19} strokeWidth={1.6} /></Link>
           <Link to="/cart" className="relative p-2 hover:text-primary transition-colors" aria-label="Корзина" data-testid="link-cart"><ShoppingBag size={19} strokeWidth={1.6} /></Link>
+          <Link to="/account" className="hidden sm:inline-flex p-2 text-xs hover:text-primary" aria-label="Личный кабинет" data-testid="link-account">Кабинет</Link>
           <button className="p-2 hover:text-primary transition-colors" onClick={toggleTheme} aria-label={isDark ? 'Включить дневную тему' : 'Включить вечернюю тему'} data-testid="button-toggle-theme">{isDark ? <Sun size={18} /> : <Moon size={18} />}</button>
           <Link to="/custom-order" className="hidden lg:inline-flex items-center gap-2 ml-3 bg-primary text-primary-foreground px-5 py-3 rounded-full text-xs tracking-wide hover:opacity-90 transition-opacity" data-testid="link-custom-order">Сделать на заказ <ArrowUpRight size={14} /></Link>
         </div>

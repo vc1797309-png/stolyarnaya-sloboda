@@ -4,11 +4,12 @@ import { ArrowDown, ArrowRight, ArrowUpRight, MapPin, MoveRight, Star } from 'lu
 import { articles, categories, heroImage, makers, products, reviews } from '@/data/home-data';
 import { ProductCard } from '@/components/product-card';
 import { SectionHeading } from '@/components/section-heading';
+import { PageMeta } from '@/components/page-meta';
 
 export default function HomePage() {
   const [reviewIndex, setReviewIndex] = useState(0);
   const review = reviews[reviewIndex];
-  return <main>
+  return <main><PageMeta title="Столярная слобода — вещи ручной работы в Омске" description="Изделия из дерева, созданные мастерами Омска и области. Познакомьтесь с мастерскими и найдите вещь для дома."/>
     <section className="relative overflow-hidden bg-[#30241e] text-[#f6ecdc] min-h-[610px] lg:min-h-[690px]">
       <img src={heroImage} alt="Солнечная мастерская с верстаками и инструментами" className="absolute inset-0 w-full h-full object-cover opacity-[.56]" fetchPriority="high" />
       <div className="absolute inset-0 bg-gradient-to-r from-[#231a15]/95 via-[#2a1f18]/75 to-[#2a1f18]/20" />

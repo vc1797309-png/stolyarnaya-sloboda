@@ -8,13 +8,22 @@ import { ThemeProvider } from '@/context/theme-context';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 
 const HomePage = lazy(() => import('@/pages/home-page'));
-const PlaceholderPage = lazy(() => import('@/pages/placeholder-page'));
 const NotFoundPage = lazy(() => import('@/pages/not-found'));
 const CatalogPage = lazy(() => import('@/pages/catalog-page'));
 const ProductPage = lazy(() => import('@/pages/product-page'));
 const MastersPage = lazy(() => import('@/pages/masters-page'));
 const CustomOrderPage = lazy(() => import('@/pages/custom-order-page'));
-const FavoritesPage = lazy(() => import('@/pages/favorites-page'));
+const CartPage = lazy(() => import('@/pages/cart-pages').then(m => ({ default: m.CartPage })));
+const CheckoutPage = lazy(() => import('@/pages/cart-pages').then(m => ({ default: m.CheckoutPage })));
+const OrderSuccessPage = lazy(() => import('@/pages/cart-pages').then(m => ({ default: m.OrderSuccessPage })));
+const FavoritesPage = lazy(() => import('@/pages/favorites-page-local'));
+const ComparePage = lazy(() => import('@/pages/compare-page'));
+const BlogPage = lazy(() => import('@/pages/blog-pages').then(m => ({ default: m.BlogPage })));
+const ArticlePage = lazy(() => import('@/pages/blog-pages').then(m => ({ default: m.ArticlePage })));
+const ReviewsPage = lazy(() => import('@/pages/reviews-page'));
+const AccountPage = lazy(() => import('@/pages/account-page'));
+const AdminPage = lazy(() => import('@/pages/admin-page'));
+const PlaceholderPage = lazy(() => import('@/pages/placeholder-page'));
 const queryClient = new QueryClient();
 
 function LoadingPage() {
@@ -32,13 +41,16 @@ function Router() {
       <Route path="/masters/:slug" element={<MastersPage />} />
       <Route path="/custom-order" element={<CustomOrderPage />} />
       <Route path="/favorites" element={<FavoritesPage />} />
-      <Route path="/cart" element={<PlaceholderPage />} />
-      <Route path="/compare" element={<PlaceholderPage />} />
-      <Route path="/blog" element={<PlaceholderPage />} />
-      <Route path="/blog/:slug" element={<PlaceholderPage />} />
+      <Route path="/cart" element={<CartPage />} />
+      <Route path="/checkout" element={<CheckoutPage />} />
+      <Route path="/checkout/success" element={<OrderSuccessPage />} />
+      <Route path="/compare" element={<ComparePage />} />
+      <Route path="/blog" element={<BlogPage />} />
+      <Route path="/blog/:slug" element={<ArticlePage />} />
+      <Route path="/reviews" element={<ReviewsPage />} />
       <Route path="/contacts" element={<PlaceholderPage />} />
-      <Route path="/account" element={<PlaceholderPage />} />
-      <Route path="/admin" element={<PlaceholderPage />} />
+      <Route path="/account" element={<AccountPage />} />
+      <Route path="/admin" element={<AdminPage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   </Suspense></SiteShell>;
