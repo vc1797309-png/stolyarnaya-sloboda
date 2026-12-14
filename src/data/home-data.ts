@@ -1,6 +1,3 @@
-import type { LucideIcon } from 'lucide-react';
-import { Armchair, Box, Lamp, Heart, ToyBrick, PanelsTopLeft, ChefHat, Gem } from 'lucide-react';
-
 import hero from '../assets/visuals/sloboda-hero.jpg';
 import furniture from '../assets/visuals/category-furniture.jpg';
 import kitchen from '../assets/visuals/category-kitchen.jpg';
@@ -29,15 +26,15 @@ import joinery from '../assets/visuals/article-joinery.jpg';
 import workbench from '../assets/visuals/article-workbench.jpg';
 
 export const heroImage = hero;
-export const categories: { title: string; slug: string; count: string; image: string; icon: LucideIcon }[] = [
-  { title: 'Мебель', slug: 'mebel', count: 'Работы мастеров', image: furniture, icon: Armchair },
-  { title: 'Посуда', slug: 'posuda', count: 'Работы мастеров', image: kitchen, icon: ChefHat },
-  { title: 'Токарные изделия', slug: 'tokarnye-izdeliya', count: 'Работы мастеров', image: turned, icon: Lamp },
-  { title: 'Резьба', slug: 'rezba', count: 'Работы мастеров', image: carving, icon: PanelsTopLeft },
-  { title: 'Разделочные доски', slug: 'razdelochnye-doski', count: 'Работы мастеров', image: boards, icon: Box },
-  { title: 'Игрушки', slug: 'igrushki', count: 'Работы мастеров', image: toys, icon: ToyBrick },
-  { title: 'Декор и вазы', slug: 'dekor-i-vazy', count: 'Работы мастеров', image: decor, icon: Gem },
-  { title: 'Заказные работы', slug: 'zakaznye-raboty', count: 'Работы мастеров', image: custom, icon: Heart },
+export const categories: { title: string; slug: string; count: string; image: string }[] = [
+  { title: 'Мебель', slug: 'mebel', count: 'Работы мастеров', image: furniture },
+  { title: 'Посуда', slug: 'posuda', count: 'Работы мастеров', image: kitchen },
+  { title: 'Токарные изделия', slug: 'tokarnye-izdeliya', count: 'Работы мастеров', image: turned },
+  { title: 'Резьба', slug: 'rezba', count: 'Работы мастеров', image: carving },
+  { title: 'Разделочные доски', slug: 'razdelochnye-doski', count: 'Работы мастеров', image: boards },
+  { title: 'Игрушки', slug: 'igrushki', count: 'Работы мастеров', image: toys },
+  { title: 'Декор и вазы', slug: 'dekor-i-vazy', count: 'Работы мастеров', image: decor },
+  { title: 'Заказные работы', slug: 'zakaznye-raboty', count: 'Работы мастеров', image: custom },
 ];
 export const products = [
   { slug: 'taburet-liniya', name: 'Табурет «Линия»', maker: 'Илья Корнеев', price: '18 500 ₽', image: stool, tag: 'Новинка' },

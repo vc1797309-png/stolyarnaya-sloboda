@@ -62,16 +62,24 @@ function isLocalBackup(value: unknown): value is LocalBackup {
 }
 
 export function createLocalBackup(): LocalBackup {
+  const maskPhone = (phone: string) => {
+    const digits = phone.replace(/\D/g, '');
+    return digits ? `••••${digits.slice(-4)}` : '';
+  };
   return {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
     exportedAt: new Date().toISOString(),
-    orders: readLocal<Order[]>(STORAGE.orders, []),
-    requests: readLocal<CustomRequest[]>(STORAGE.requests, []),
+    orders: readLocal<Order[]>(STORAGE.orders, []).map((order) => ({ ...order, phone: maskPhone(order.phone) })),
+    requests: readLocal<CustomRequest[]>(STORAGE.requests, []).map((request) => ({
+      ...request,
+      form: { ...request.form, phone: maskPhone(request.form.phone || '') },
+    })),
   };
 }
 
 function mergeWithoutReplacing<T>(existing: T[], incoming: T[], key: (item: T) => string) {
+  // Учитываем уже добавленные идентификаторы, чтобы импорт не создал повторов внутри одной копии.
   const known = new Set(existing.map(key));
   const additions = incoming.filter((item) => {
     const identifier = key(item);
@@ -96,7 +104,8 @@ export function restoreLocalBackup(value: unknown) {
     throw new Error('Не удалось сохранить заказы. Проверьте свободное место в браузере.');
   }
   if (!writeLocal(STORAGE.requests, mergedRequests.values)) {
-    try { localStorage.setItem(STORAGE.orders, JSON.stringify(currentOrders)); } catch { /* best-effort rollback */ }
+    // Откатываем заказы, если заявки сохранить не удалось, чтобы импорт оставался целостным.
+    try { localStorage.setItem(STORAGE.orders, JSON.stringify(currentOrders)); } catch { /* Браузер может запретить откат записи. */ }
     throw new Error('Не удалось сохранить заявки. Исходные заказы восстановлены.');
   }
 

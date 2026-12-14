@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, Moon, Sun, ShoppingBag, Heart, ArrowUpRight } from 'lucide-react';
 import { useTheme } from '@/context/theme-context';
+import { siteSettings } from '@/data/site-settings';
 
 const navItems = [
   { href: '/catalog', label: 'Каталог' },
@@ -55,8 +56,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
             <p className="mt-4 max-w-xs text-sm leading-6 text-[#e2d2bc]/75">Место, где вещи из дерева находят своих людей. Сделано мастерами Омска и Омской области.</p>
           </div>
           <div><h3 className="text-[10px] uppercase tracking-[.2em] text-[#c29a6b] mb-4">Смотреть</h3><div className="flex flex-col gap-3 text-sm text-[#e2d2bc]/80">{navItems.slice(0,4).map((i) => <Link key={i.href} to={i.href} className="hover:text-white transition-colors" data-testid={`link-footer-${i.label}`}>{i.label}</Link>)}</div></div>
-          <div><h3 className="text-[10px] uppercase tracking-[.2em] text-[#c29a6b] mb-4">На связи</h3><div className="flex flex-col gap-3 text-sm text-[#e2d2bc]/80"><span>Омск, Россия</span><span>Адрес мастерской уточняется</span><span>Телефон и почта появятся после согласования</span></div></div>
-          <div><h3 className="text-[10px] uppercase tracking-[.2em] text-[#c29a6b] mb-4">Приходите в гости</h3><p className="text-sm leading-6 text-[#e2d2bc]/80">Адрес мастерской уточняется.<br />Перед визитом свяжитесь с нами.</p><Link to="/contacts" className="inline-flex mt-4 text-sm border-b border-[#c29a6b]/60 pb-1 hover:text-[#e5bd89]" data-testid="link-footer-contacts">Контакты <ArrowUpRight size={13} className="ml-2" /></Link></div>
+          <div><h3 className="text-[10px] uppercase tracking-[.2em] text-[#c29a6b] mb-4">На связи</h3><div className="flex flex-col gap-3 text-sm text-[#e2d2bc]/80"><span>{siteSettings.address}</span>{siteSettings.phone && <a href={`tel:${siteSettings.phone.replace(/[^\d+]/g, '')}`}>{siteSettings.phone}</a>}{siteSettings.email && <a href={`mailto:${siteSettings.email}`}>{siteSettings.email}</a>}{siteSettings.hours && <span>{siteSettings.hours}</span>}{siteSettings.socialLinks.map((link) => <a key={link.label} href={link.url} target="_blank" rel="noreferrer">{link.label}</a>)}</div></div>
+          <div><h3 className="text-[10px] uppercase tracking-[.2em] text-[#c29a6b] mb-4">Приходите в гости</h3><p className="text-sm leading-6 text-[#e2d2bc]/80">{siteSettings.contactNote}</p><Link to="/contacts" className="inline-flex mt-4 text-sm border-b border-[#c29a6b]/60 pb-1 hover:text-[#e5bd89]" data-testid="link-footer-contacts">Контакты <ArrowUpRight size={13} className="ml-2" /></Link></div>
         </div>
         <div className="border-t border-white/15 pt-5 flex flex-col sm:flex-row justify-between gap-2 text-[11px] text-[#e2d2bc]/55"><span>© {new Date().getFullYear()} Столярная слобода</span><span>С любовью к дереву и людям</span></div>
       </div>

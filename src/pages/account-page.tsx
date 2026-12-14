@@ -7,6 +7,7 @@ import { money } from '@/data/market-data';
 import { readLocal, writeLocal, STORAGE, type CustomRequest, type Order } from '@/data/local-store';
 import { toast } from '@/hooks/use-toast';
 import { buttonStyle, inputStyle, pageFrame, productsNow, useLocalRefresh } from './local-page-shared';
+import { russianCount } from '@/lib/russian-count';
 
 type Profile = { name: string; phone: string };
 type AccountValues = { name: string; phone: string };
@@ -106,7 +107,7 @@ export default function AccountPage() {
       </div>
       <div className="grid lg:grid-cols-2 gap-10 mt-10">
         <section>
-          <h2 className="serif text-3xl">Заказы</h2>
+          <h2 className="serif text-3xl">Заказы <span className="text-base text-muted-foreground">({russianCount(orders.length, ['заказ', 'заказа', 'заказов'])})</span></h2>
           {orders.length ? orders.map(order => (
             <article key={order.number} className="border-t border-border py-4 mt-3" data-testid={`account-order-${order.number}`}>
               <div className="flex justify-between gap-3"><strong>{order.number}</strong><span className="text-xs">{order.status}</span></div>
@@ -116,7 +117,7 @@ export default function AccountPage() {
           )) : <p className="text-sm text-muted-foreground mt-4">Заказов для этого телефона пока нет.</p>}
         </section>
         <section>
-          <h2 className="serif text-3xl">Запросы мастерской</h2>
+          <h2 className="serif text-3xl">Запросы мастерской <span className="text-base text-muted-foreground">({russianCount(requests.length, ['заявка', 'заявки', 'заявок'])})</span></h2>
           {requests.length ? requests.map(request => (
             <article key={request.ref} className="border-t border-border py-4 mt-3" data-testid={`account-request-${request.ref}`}>
               <div className="flex justify-between"><strong>{request.ref}</strong><span className="text-xs">{requestStatus[request.status || 'new'] || 'Новая'}</span></div>
@@ -128,7 +129,7 @@ export default function AccountPage() {
       <section className="mt-10 border-t border-border pt-7">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="serif text-3xl">Избранное <span className="text-base text-muted-foreground">({favorites.length})</span></h2>
+            <h2 className="serif text-3xl">Избранное <span className="text-base text-muted-foreground">({russianCount(favorites.length, ['изделие', 'изделия', 'изделий'])})</span></h2>
             <p className="text-sm text-muted-foreground mt-2">
               {favorites.length ? favorites.slice(0, 3).map(product => product.name).join(' · ') : 'Сохранённые изделия появятся здесь.'}
             </p>

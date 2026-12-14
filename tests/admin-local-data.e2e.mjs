@@ -199,6 +199,9 @@ test('admin uploads persistent product photos and validates backup restore witho
     assert.equal(exported.version, 1);
     assert.equal(exported.orders[0].number, existingOrder.number);
     assert.equal(exported.requests[0].ref, existingRequest.ref);
+    assert.equal(exported.orders[0].phone, '••••0000', 'Экспорт показывает только четыре последних цифры телефона');
+    assert.equal(exported.requests[0].form.phone, '••••1111', 'Телефон заявки тоже маскируется');
+    assert.equal(await page.evaluate('JSON.parse(localStorage.getItem("sloboda-orders") || "[]")[0].phone'), existingOrder.phone, 'Экспорт не должен менять исходные локальные данные');
 
     const backup = {
       format: 'stolyarnaya-sloboda-local-backup',
@@ -275,6 +278,126 @@ test('admin uploads persistent product photos and validates backup restore witho
     requests = await page.evaluate('JSON.parse(localStorage.getItem("sloboda-custom-requests") || "[]")');
     assert.equal(orders.length, 2);
     assert.equal(requests.length, 2);
+  } finally {
+    await page.close();
+  }
+});
+
+test('checkout saves an order and the custom-order wizard saves a request', { timeout: 120000 }, async () => {
+  const page = await openPage();
+  try {
+    await page.navigate('/product/taburet-liniya', '[data-testid="button-add-to-cart"]');
+    await page.click('[data-testid="button-add-to-cart"]');
+    await page.waitFor('JSON.parse(localStorage.getItem("sloboda-cart") || "[]").length === 1', 'добавление изделия в корзину');
+
+    await page.navigate('/cart', '[data-testid="link-cart-checkout"]');
+    await page.click('[data-testid="link-cart-checkout"]');
+    await page.waitFor('Boolean(document.querySelector("[data-testid=\\"input-checkout-name\\"]"))', 'форма оформления заказа');
+    assert.equal(await page.evaluate('document.querySelector("[data-testid=\\"input-checkout-name\\"]")?.value'), 'Иван П.');
+    assert.equal(await page.evaluate('document.querySelector("[data-testid=\\"input-checkout-phone\\"]")?.value'), '+7 900 000-00-00');
+    await page.click('[data-testid="button-submit-order"]');
+    await page.waitFor('document.body.innerText.includes("Заказ записан")', 'подтверждение заказа');
+
+    const orders = await page.evaluate('JSON.parse(localStorage.getItem("sloboda-orders") || "[]")');
+    assert.equal(orders.length, 1);
+    assert.equal(orders[0].customerName, 'Иван П.');
+    assert.equal(orders[0].phone, '+7 900 000-00-00');
+    assert.ok(orders[0].number, 'Заказ должен получить номер');
+
+    await page.navigate('/custom-order', '[data-testid="button-step-next"]');
+    assert.match(await page.text('[data-testid="text-live-estimate"]'), /\d[\d\s]* ₽/, 'Оценка видна в сводке до первого перехода');
+    for (const nextStep of ['Выбираем дерево', 'Размер и отделка', 'Детали', 'Оценка', 'Контакты']) {
+      await page.click('[data-testid="button-step-next"]');
+      await page.waitFor(`document.body.innerText.includes(${JSON.stringify(nextStep)})`, `шаг заявки «${nextStep}»`);
+      assert.match(await page.text('[data-testid="text-live-estimate"]'), /\d[\d\s]* ₽/, `Оценка остаётся видна на шаге «${nextStep}»`);
+    }
+    assert.equal(await page.evaluate('document.querySelector("[data-testid=\\"input-name\\"]")?.value'), 'Иван П.');
+    assert.equal(await page.evaluate('document.querySelector("[data-testid=\\"input-phone\\"]")?.value'), '+7 900 000-00-00');
+    await page.click('[data-testid="button-step-next"]');
+    await page.waitFor('document.body.innerText.includes("Заявка сохранена")', 'подтверждение заявки на изделие');
+
+    const requests = await page.evaluate('JSON.parse(localStorage.getItem("sloboda-custom-requests") || "[]")');
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].form.name, 'Иван П.');
+    assert.equal(requests[0].form.phone, '+7 900 000-00-00');
+    assert.ok(requests[0].ref, 'Заявка должна получить номер');
+  } finally {
+    await page.close();
+  }
+});
+
+test('empty admin dashboard creates four safe demo records', { timeout: 120000 }, async () => {
+  const page = await openPage();
+  try {
+    await page.waitFor('Boolean(document.querySelector("[data-testid=\\"input-admin-password\\"]"))', 'вход в панель');
+    await page.evaluate('localStorage.clear(); location.reload()');
+    await page.waitFor('Boolean(document.querySelector("[data-testid=\\"input-admin-password\\"]"))', 'чистая панель');
+    await page.fill('[data-testid="input-admin-password"]', 'masterok');
+    await page.click('[data-testid="button-admin-login"]');
+    await page.waitFor('Boolean(document.querySelector("[data-testid=\\"empty-admin-dashboard\\"]"))', 'приветственный экран');
+    assert.ok((await page.text('[data-testid="empty-admin-dashboard"]')).includes('Здесь появятся заказы после первых покупок в демо-режиме'));
+    assert.equal(await page.evaluate('Boolean(document.querySelector("[data-testid^=\\"metric-\\"]"))'), false, 'Пустой экран не показывает нулевые метрики');
+
+    await page.click('[data-testid="button-create-demo-data"]');
+    await page.waitFor('JSON.parse(localStorage.getItem("sloboda-orders") || "[]").length === 2 && JSON.parse(localStorage.getItem("sloboda-custom-requests") || "[]").length === 2', 'создание заказов и заявок');
+    const { orders, requests } = await page.evaluate(`({
+      orders: JSON.parse(localStorage.getItem('sloboda-orders') || '[]'),
+      requests: JSON.parse(localStorage.getItem('sloboda-custom-requests') || '[]')
+    })`);
+    assert.equal(orders.length + requests.length, 4);
+    assert.ok([...orders, ...requests].every((record) => record.customerName === 'Иван П.' || record.form?.name === 'Иван П.'));
+    assert.ok([...orders, ...requests].every((record) => record.phone === '+7 900 000-00-00' || record.form?.phone === '+7 900 000-00-00'));
+    assert.equal(await page.evaluate('Boolean(document.querySelector("[data-testid=\\"empty-admin-dashboard\\"]"))'), false);
+    assert.ok((await page.text('main')).includes('2 заказа'));
+    assert.ok((await page.text('main')).includes('2 заявки'));
+  } finally {
+    await page.close();
+  }
+});
+
+test('catalog, maker, product, journal and Omsk map pages show complete demo content', { timeout: 120000 }, async () => {
+  const page = await openPage();
+  try {
+    await page.navigate('/', '[data-testid="workshop-map"]');
+    const map = await page.evaluate(`(() => {
+      const iframe = document.querySelector('[data-testid="workshop-map"] iframe');
+      return { width: iframe?.getBoundingClientRect().width ?? 0, src: iframe?.src ?? '' };
+    })()`);
+    assert.ok(map.width > 0, 'Карта должна растягиваться на ширину контейнера');
+    assert.ok(map.src.includes('pt=73.3682'), 'В URL карты должна передаваться условная метка Омска');
+    assert.equal(await page.evaluate('document.querySelectorAll("[data-testid=\\"category-navigation-arrow\\"]").length'), 8);
+
+    await page.navigate('/masters', '[data-testid^="card-maker-"]');
+    const makerCards = await page.evaluate('[...document.querySelectorAll("[data-testid^=\\"card-maker-\\"]")].map((card) => card.innerText)');
+    assert.equal(makerCards.length, 5);
+    assert.ok(makerCards.every((card) => /В мастерской \d+ лет/.test(card)), 'У каждого мастера указан стаж числом');
+
+    await page.navigate('/product/chasha-reka', '[data-testid="product-specifications"]');
+    const product = await page.text('main');
+    for (const detail of ['Порода дерева', 'Размеры', 'Вес', 'Покрытие', 'О породе дерева', 'Уход за изделием', 'История мастера', 'Рядом по духу']) {
+      assert.ok(product.includes(detail), `В карточке изделия должен быть блок «${detail}»`);
+    }
+    assert.ok(await page.evaluate('Boolean(document.querySelector("[data-testid=\\"maker-stamp\\"]"))'));
+
+    await page.navigate('/category/posuda', '[data-testid="text-catalog-count"]');
+    assert.ok((await page.text('[data-testid="text-catalog-count"]')).includes('5 изделий'));
+    await page.navigate('/catalog?q=Чаша', '[data-testid="text-catalog-count"]');
+    assert.ok((await page.text('[data-testid="text-catalog-count"]')).includes('2 изделия'));
+    await page.navigate('/catalog?q=Лис%20Кузя', '[data-testid="text-catalog-count"]');
+    assert.ok((await page.text('[data-testid="text-catalog-count"]')).includes('1 изделие'));
+    await page.navigate('/catalog?q=никакого-изделия', '[data-testid="text-catalog-count"]');
+    assert.ok((await page.text('[data-testid="text-catalog-count"]')).includes('0 изделий'));
+
+    await page.navigate('/blog', '[data-testid^="link-blog-read-"]');
+    const dates = await page.evaluate('[...document.querySelectorAll("main article time")].map((date) => date.dateTime)');
+    assert.equal(dates.length, 4);
+    assert.ok(dates.every((date) => date >= '2025-12-01' && date <= '2026-12-31'));
+    assert.deepEqual(dates, [...dates].sort((a, b) => b.localeCompare(a)), 'Статьи должны идти от новых к старым');
+    const readLinkBottoms = await page.evaluate(`[...document.querySelectorAll('[data-testid^="link-blog-read-"]')].slice(1, 3).map((link) => link.getBoundingClientRect().bottom)`);
+    assert.ok(Math.abs(readLinkBottoms[0] - readLinkBottoms[1]) < 2, 'Ссылки в одной строке карточек должны быть выровнены');
+
+    await page.navigate('/reviews', '[data-testid="text-review-count"]');
+    assert.ok((await page.text('[data-testid="text-review-count"]')).includes('3 отзыва'));
   } finally {
     await page.close();
   }

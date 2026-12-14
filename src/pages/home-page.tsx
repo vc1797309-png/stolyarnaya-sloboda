@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDown, ArrowRight, ArrowUpRight, MapPin, MoveRight, Star } from 'lucide-react';
-import { articles, categories, heroImage, makers, products, reviews } from '@/data/home-data';
+import { categories, heroImage, makers, products, reviews } from '@/data/home-data';
+import { journalArticles } from '@/data/article-data';
 import { ProductCard } from '@/components/product-card';
 import { SectionHeading } from '@/components/section-heading';
 import { PageMeta } from '@/components/page-meta';
+import { siteSettings } from '@/data/site-settings';
 
 export default function HomePage() {
   const [reviewIndex, setReviewIndex] = useState(0);
@@ -39,8 +41,7 @@ export default function HomePage() {
               <img src={category.image} alt={category.title} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.045]" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#2b211b]/75 via-transparent to-transparent" />
               <span className="absolute left-4 bottom-4 sm:left-5 sm:bottom-5 text-white"><span className="block serif text-xl sm:text-2xl tracking-[-.02em]">{category.title}</span><span className="block text-[10px] mt-1 text-white/70">{category.count}</span></span>
-              <span className="absolute right-4 bottom-5 rounded-full w-8 h-8 border border-white/45 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 group-hover:translate-x-0 -translate-x-2 transition-all"><ArrowUpRight size={16} /></span>
-              <span className="absolute right-4 top-4 text-white/80"><category.icon size={18} strokeWidth={1.5} /></span>
+              <span className="absolute right-4 bottom-4 rounded-full w-9 h-9 border border-white/70 bg-black/10 text-white flex items-center justify-center transition-all duration-300 group-hover:bg-white group-hover:text-[#34251b] group-hover:scale-105" aria-hidden="true" data-testid="category-navigation-arrow"><ArrowUpRight size={16} /></span>
             </div>
           </Link>)}
         </div>
@@ -49,14 +50,14 @@ export default function HomePage() {
 
     <section className="bg-[#e9dfce] dark:bg-[#342a22] py-20 lg:py-28 px-5 lg:px-10 transition-colors">
       <div className="max-w-[1400px] mx-auto">
-        <SectionHeading eyebrow="Только что из мастерских" title="Новое в слободе" description="Демонстрационные примеры витрины; заменим их на реальные изделия и цены мастерской." href="/catalog" linkLabel="Смотреть все вещи" />
+        <SectionHeading eyebrow="Только что из мастерских" title="Новое в слободе" description="Изделия и цены приведены как примеры для портфолио-концепта." href="/catalog" linkLabel="Смотреть все вещи" />
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-9 lg:gap-x-6">{products.map((product, i) => <ProductCard key={product.slug} product={product} index={i} />)}</div>
       </div>
     </section>
 
     <section className="py-20 lg:py-28 px-5 lg:px-10">
       <div className="max-w-[1400px] mx-auto">
-        <SectionHeading eyebrow="Знакомьтесь" title="Люди и их мастерские" description="Примеры оформления профилей. Реальные истории и портреты добавим после получения материалов мастерской." href="/masters" linkLabel="Все мастера" />
+        <SectionHeading eyebrow="Знакомьтесь" title="Люди и их мастерские" description="Демонстрационные профили показывают, как могут выглядеть истории мастеров и их работы." href="/masters" linkLabel="Все мастера" />
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 lg:gap-6">
           {makers.map((maker) => <Link key={maker.slug} to={`/masters/${maker.slug}`} className="group" data-testid={`link-maker-${maker.slug}`}>
             <div className="overflow-hidden bg-secondary aspect-[.78] relative"><img src={maker.image} alt={maker.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" /><div className="absolute inset-0 bg-gradient-to-t from-[#1e1712]/65 to-transparent opacity-70" /><span className="absolute bottom-4 left-4 text-[9px] text-white/75 uppercase tracking-wider">{maker.years}</span></div>
@@ -101,7 +102,7 @@ export default function HomePage() {
 
     <section className="bg-[#ded1bd] dark:bg-[#2d251f] py-20 lg:py-24 px-5 lg:px-10">
       <div className="max-w-[1400px] mx-auto grid lg:grid-cols-[.7fr_1.3fr] gap-10 items-center">
-        <div><p className="text-[10px] uppercase tracking-[.22em] text-primary font-semibold mb-4">Слова, которые греют</p><h2 className="serif text-4xl sm:text-5xl tracking-[-.04em]">Уже дома</h2><p className="text-sm text-muted-foreground leading-6 mt-4 max-w-sm">Демонстрационные примеры; реальные отзывы добавим позже.</p>
+        <div><p className="text-[10px] uppercase tracking-[.22em] text-primary font-semibold mb-4">Слова, которые греют</p><h2 className="serif text-4xl sm:text-5xl tracking-[-.04em]">Уже дома</h2><p className="text-sm text-muted-foreground leading-6 mt-4 max-w-sm">Демо-отзывы показывают, как раздел будет выглядеть после наполнения.</p>
           <div className="flex gap-2 mt-8"><button onClick={() => setReviewIndex((reviewIndex + reviews.length - 1) % reviews.length)} className="w-10 h-10 rounded-full border border-foreground/20 flex items-center justify-center hover:bg-background/50" aria-label="Предыдущий отзыв" data-testid="button-review-prev"><ArrowRight size={16} className="rotate-180" /></button><button onClick={() => setReviewIndex((reviewIndex + 1) % reviews.length)} className="w-10 h-10 rounded-full border border-foreground/20 flex items-center justify-center hover:bg-background/50" aria-label="Следующий отзыв" data-testid="button-review-next"><ArrowRight size={16} /></button><span className="text-xs text-muted-foreground self-center ml-2">{String(reviewIndex + 1).padStart(2, '0')} / {String(reviews.length).padStart(2, '0')}</span></div>
         </div>
         <div className="relative border-l border-primary/40 pl-7 sm:pl-12 py-3">
@@ -114,11 +115,11 @@ export default function HomePage() {
 
     <section className="py-20 lg:py-28 px-5 lg:px-10">
       <div className="max-w-[1400px] mx-auto">
-        <SectionHeading eyebrow="Записки из мастерской" title="Чуть больше о дереве" description="Демонстрационные темы статей; реальные тексты и даты добавим позже." href="/blog" linkLabel="Все истории" />
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
-          {articles.map((article) => <Link key={article.slug} to={`/blog/${article.slug}`} className="group" data-testid={`link-article-${article.slug}`}>
+        <SectionHeading eyebrow="Записки из мастерской" title="Чуть больше о дереве" description="Статьи о выборе древесины, уходе за изделиями и омском ремесле." href="/blog" linkLabel="Все истории" />
+        <div className="grid items-stretch sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+          {journalArticles.map((article) => <Link key={article.slug} to={`/blog/${article.slug}`} className="group flex h-full flex-col" data-testid={`link-article-${article.slug}`}>
             <div className="aspect-[1.22] overflow-hidden bg-secondary"><img src={article.image} alt={article.title} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" /></div>
-            <p className="mt-4 text-[10px] uppercase tracking-[.16em] text-muted-foreground">{article.date}</p><h3 className="serif text-xl leading-snug mt-2 group-hover:text-primary transition-colors">{article.title}</h3><span className="text-xs inline-flex items-center gap-2 mt-3 text-primary">Читать <ArrowUpRight size={13} /></span>
+            <time dateTime={article.publishedAt} className="mt-4 text-[10px] uppercase tracking-[.16em] text-muted-foreground">{article.date}</time><h3 className="serif text-xl leading-snug mt-2 group-hover:text-primary transition-colors">{article.title}</h3><span className="text-xs inline-flex items-center gap-2 mt-auto pt-4 text-primary">Читать <ArrowUpRight size={13} /></span>
           </Link>)}
         </div>
       </div>
@@ -132,11 +133,26 @@ export default function HomePage() {
     </section>
 
     <section className="bg-background px-5 lg:px-10 py-14">
-      <div className="max-w-[1400px] mx-auto flex flex-col md:flex-row gap-8 md:items-center justify-between">
-        <div><p className="text-[10px] uppercase tracking-[.2em] text-primary mb-2">Живём и работаем здесь</p><h2 className="serif text-3xl">Омск — наша мастерская</h2></div>
-        <div className="flex flex-col sm:flex-row gap-5 sm:gap-9 text-sm">
-          <span className="flex items-start gap-2"><MapPin size={17} className="text-primary mt-0.5" /><span>Омск, Россия<br /><small className="text-muted-foreground">Точный адрес мастерской добавим позже</small></span></span>
-          <span className="text-muted-foreground">Телефон и почта появятся после согласования контактов.</span>
+      <div className="max-w-[1400px] mx-auto grid lg:grid-cols-[.7fr_1.3fr] gap-8 md:items-start">
+        <div>
+          <p className="text-[10px] uppercase tracking-[.2em] text-primary mb-2">Живём и работаем здесь</p>
+          <h2 className="serif text-3xl">Омск — наша мастерская</h2>
+          <div className="flex flex-col sm:flex-row lg:flex-col gap-5 sm:gap-9 lg:gap-4 text-sm mt-6">
+            <span className="flex items-start gap-2"><MapPin size={17} className="text-primary mt-0.5" /><span>{siteSettings.address}<br /><small className="text-muted-foreground">{siteSettings.contactNote}</small></span></span>
+            {siteSettings.phone && <a className="text-muted-foreground" href={`tel:${siteSettings.phone.replace(/[^\d+]/g, '')}`}>{siteSettings.phone}</a>}
+            {siteSettings.email && <a className="text-muted-foreground" href={`mailto:${siteSettings.email}`}>{siteSettings.email}</a>}
+          </div>
+        </div>
+        <div className="w-full overflow-hidden border border-border bg-secondary" data-testid="workshop-map">
+          <iframe
+            title="Условная карта мастерской в Омске"
+            src="https://yandex.ru/map-widget/v1/?ll=73.3682%2C54.9893&z=13&pt=73.3682%2C54.9893%2Cpm2rdm"
+            className="block h-[300px] w-full border-0 sm:h-[380px]"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            allowFullScreen
+          />
+          <p className="px-4 py-2 text-xs text-muted-foreground">Точка на карте условная и показывает центр Омска.</p>
         </div>
       </div>
     </section>

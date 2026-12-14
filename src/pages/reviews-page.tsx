@@ -7,6 +7,7 @@ import { makers } from '@/data/market-data';
 import { readLocal, writeLocal, STORAGE, type Review } from '@/data/local-store';
 import { toast } from '@/hooks/use-toast';
 import { inputStyle, pageFrame, productsNow, useLocalRefresh } from './local-page-shared';
+import { russianCount } from '@/lib/russian-count';
 
 type ReviewFormData = { review: string };
 type DisplayReview = Review & { demo?: boolean };
@@ -54,6 +55,7 @@ export default function ReviewsPage() {
       <h1 className="serif text-4xl sm:text-6xl mt-3">Отзывы о вещах</h1>
       <div className="grid lg:grid-cols-[1fr_350px] gap-8 mt-9">
         <section>
+          <p className="text-sm text-muted-foreground mb-4" data-testid="text-review-count">{russianCount(shown.length, ['отзыв', 'отзыва', 'отзывов'])}</p>
           <div className="flex flex-wrap gap-3 mb-6">
             <label className="text-xs">Изделие<select value={product} onChange={event => setProduct(event.target.value)} className={`${inputStyle} mt-1`} data-testid="filter-review-product"><option value="">Все изделия</option>{productsNow().map(item => <option key={item.slug} value={item.slug}>{item.name}</option>)}</select></label>
             <label className="text-xs">Мастер<select value={maker} onChange={event => setMaker(event.target.value)} className={`${inputStyle} mt-1`} data-testid="filter-review-maker"><option value="">Все мастера</option>{makers.map(item => <option key={item.slug} value={item.name}>{item.name}</option>)}</select></label>

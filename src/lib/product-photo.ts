@@ -30,6 +30,7 @@ export async function prepareProductPhoto(file: File): Promise<string> {
     context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
 
     const prefix = 'data:image/jpeg;base64,';
+    // Пробуем несколько уровней качества, чтобы фото поместилось в ограниченное хранилище браузера.
     for (const quality of [0.82, 0.72, 0.62]) {
       const dataUrl = canvas.toDataURL('image/jpeg', quality);
       const storedBytes = Math.ceil((dataUrl.length - prefix.length) * 0.75);

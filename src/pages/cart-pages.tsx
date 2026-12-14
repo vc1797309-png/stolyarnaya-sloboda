@@ -87,7 +87,7 @@ type CheckoutFormData = { name: string; phone: string };
 export function CheckoutPage() {
   useLocalRefresh();
   const navigate = useNavigate();
-  const form = useForm<CheckoutFormData>({ defaultValues: { name: '', phone: '' } });
+  const form = useForm<CheckoutFormData>({ defaultValues: { name: 'Иван П.', phone: '+7 900 000-00-00' } });
   const items = readCart().map(line => ({ line, product: productsNow().find(p => p.slug === line.slug) }))
     .filter((item): item is { line: CartLine; product: Product } => Boolean(item.product));
   const subtotal = items.reduce((sum, item) => sum + item.product.price * item.line.quantity, 0);

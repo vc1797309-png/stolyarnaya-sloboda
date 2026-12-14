@@ -10,15 +10,15 @@ export function BlogPage() {
       <LocalPageHeading title="Журнал мастерских — Столярная слобода" description="Истории омских столяров о выборе дерева, уходе за изделиями и резьбе." />
       <h1 className="serif text-4xl sm:text-6xl mt-3">Журнал мастерских</h1>
       <p className="mt-4 text-sm text-muted-foreground max-w-2xl">Практические заметки и истории о вещах, которые создаются руками.</p>
-      <div className="grid md:grid-cols-2 gap-x-7 gap-y-12 mt-10">
+      <div className="grid auto-rows-fr items-stretch md:grid-cols-2 gap-x-7 gap-y-12 mt-10">
         {journalArticles.map((article, index) => (
-          <article key={article.slug} className={index === 0 ? 'md:col-span-2 grid md:grid-cols-2 gap-6 items-center' : ''}>
-            <Link to={`/blog/${article.slug}`} data-testid={`link-blog-photo-${article.slug}`}><img src={article.image} alt={article.title} className="w-full aspect-[1.45] object-cover" /></Link>
-            <div className="pt-4">
-              <p className="text-[10px] uppercase tracking-[.18em] text-primary">{article.date}</p>
+          <article key={article.slug} className={`h-full ${index === 0 ? 'md:col-span-2 grid md:grid-cols-2 gap-6 items-stretch' : 'flex flex-col'}`}>
+            <Link to={`/blog/${article.slug}`} className={index === 0 ? '' : 'block'} data-testid={`link-blog-photo-${article.slug}`}><img src={article.image} alt={article.title} className="w-full aspect-[1.45] object-cover" /></Link>
+            <div className="flex flex-1 flex-col pt-4">
+              <time dateTime={article.publishedAt} className="text-[10px] uppercase tracking-[.18em] text-primary">{article.date}</time>
               <h2 className="serif text-2xl sm:text-3xl mt-2"><Link to={`/blog/${article.slug}`} data-testid={`link-blog-title-${article.slug}`}>{article.title}</Link></h2>
               <p className="text-sm text-muted-foreground leading-6 mt-3">{article.intro}</p>
-              <Link to={`/blog/${article.slug}`} className="inline-flex items-center gap-2 mt-4 text-sm underline" data-testid={`link-blog-read-${article.slug}`}>Читать статью <ArrowRight size={14} /></Link>
+              <Link to={`/blog/${article.slug}`} className="inline-flex items-center gap-2 mt-auto pt-5 text-sm underline" data-testid={`link-blog-read-${article.slug}`}>Читать статью <ArrowRight size={14} /></Link>
             </div>
           </article>
         ))}
@@ -53,7 +53,7 @@ export function ArticlePage() {
       <PageMeta title={`${article.title} — Журнал Столярной слободы`} description={article.intro} type="article" image={article.image} />
       <script type="application/ld+json">{JSON.stringify(structuredData)}</script>
       <article>
-        <p className="text-[10px] uppercase tracking-[.2em] text-primary">{article.date} · Журнал мастерских</p>
+        <p className="text-[10px] uppercase tracking-[.2em] text-primary"><time dateTime={article.publishedAt}>{article.date}</time> · Журнал мастерских</p>
         <h1 className="serif text-4xl sm:text-6xl mt-3">{article.title}</h1>
         <p className="text-lg leading-8 text-muted-foreground mt-5">{article.intro}</p>
         <img src={article.image} alt={article.title} className="w-full aspect-[1.65] object-cover mt-8" loading="lazy" />

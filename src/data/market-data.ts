@@ -129,8 +129,6 @@ export const products:Product[] = entries.map((p,index)=>{
   const featured=index===entries.findIndex(item=>item.category===p.category);
   const featuredPhoto=featuredViews[p.category];
   const images=featured ? [photos[featuredPhoto],details[featuredPhoto]] : [categoryImages[categoryIndex]];
-  const availabilityBadges=p.availability==='Единственный экземпляр'?['Единственный экземпляр']:p.availability==='Под заказ'?['Под заказ']:[];
-  const badges=[...new Set([...availabilityBadges,...p.badges])];
   const specs:[string,string][]=[
     ['Порода',p.wood],['Размеры',p.dimensions],['Вес',p.weight],['Отделка',p.finish],
     ['Статус',p.availability],['Мастер',maker.name],
